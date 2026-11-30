@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizar Tudo - Baozi Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="all" th:href="@{/css/listar-tudo.css}">
+    <link href="/webjars/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+
+    <header class="cabecalho-dashboard">
+        <div class="topo-flex">
+            <a th:href="@{/}" class="btn btn-secundario btn-voltar">← Voltar para o Início</a>
+            <h1 class="logo">Baozi <span class="destaque">Store</span></h1>
+            <div class="espaco-equilibrio"></div>
+        </div>
+    </header>
+
+    <main class="bento-grid">
+        
+        <!-- BALÃO 1: CLIENTES (Topo Esquerda) -->
+        <section class="card card-fixed">
+            <div class="card-header-compact">
+                <div>
+                    <h2>Clientes</h2>
+                    <p>Consumidores cadastrados no sistema.</p>
+                </div>
+            </div>
+            
+            <div class="scroll-area">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Cliente Desde</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cliente : ${cliente}">
+                            <td th:text="${cliente.id}">1</td>
+                            <td th:text="${cliente.nome}">Exemplo Nome</td>
+                            <td th:text="${cliente.clienteDesde}">2026-11-06</td>
+                            <td>
+                            	<!-- Formulário para exclusão chamando o endpoint-->
+                                <form th:action="@{/layers/cliente/deletar/{id}(id=${cliente.id})}" method="GET" style="display:inline;" onclick="return confirm('Você tem certeza?')">
+                                    <button type="submit" class="btn-acao btn-excluir">Excluir</button>
+                                </form>
+                                <!-- Formulário para edição chamando o endpoint-->
+                                <form th:action="@{/layers/cadastrar-cliente/editar/{id}(id=${cliente.id})}" method="GET" style="display:inline;">
+                                    <button type="submit" class="btn-acao btn-editar">Editar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <!-- Mensagem caso a lista esteja vazia -->
+                        <tr th:if="${#lists.isEmpty(cliente)}">
+                            <td colspan="4" class="text-center text-muted py-4">Nenhum cliente cadastrado.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- BALÃO 2: PRODUTOS (Topo Direita) -->
+        <section class="card card-fixed">
+            <div class="card-header-compact">
+                <div>
+                    <h2>Produtos</h2>
+                    <p>Cardápio e itens disponíveis.</p>
+                </div>
+            </div>
+            
+            <div class="scroll-area">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Preço (R$)</th>
+                            <th>Estoque</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="produto : ${produto}">
+                            <td th:text="${produto.id}">1</td>
+                            <td th:text="${produto.nome}">Pão Chinês</td>
+                            <td th:text="${produto.preco}">8.50</td>
+                            <td th:text="${produto.estoque ? 'Sim' : 'Não'}">Sim</td>
+                            <td>
+                            	<!-- Formulário para edição chamando o endpoint-->
+                                <form th:action="@{/layers/produto/deletar/{id}(id=${produto.id})}" method="GET" style="display:inline;" onclick="return confirm('Você tem certeza?')">
+                                    <button type="submit" class="btn-acao btn-excluir">Excluir</button>
+                                </form>
+                                <!-- Formulário para edição chamando o endpoint-->
+                                <form th:action="@{/layers/cadastrar-produto/editar/{id}(id=${produto.id})}" method="GET" style="display:inline;">
+                                    <button type="submit" class="btn-acao btn-editar">Editar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(produto)}">
+                            <td colspan="5" class="text-center text-muted py-4">Nenhum produto cadastrado.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- BALÃO 3: PEDIDOS (Base Larga - Ocupa as 2 colunas) -->
+        <section class="card card-fixed card-largo">
+            <div class="card-header-compact">
+                <div>
+                    <h2>Pedidos</h2>
+                    <p>Histórico de vendas registradas.</p>
+                </div>
+            </div>
+            
+            <div class="scroll-area">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID do Pedido</th>
+                            <th>ID do Cliente</th>
+                            <th>ID do Produto</th>
+                            <th>Qtd.</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pedido : ${pedido}">
+                            <td th:text="${pedido.id}">1</td>
+                            <td th:text="${pedido.clienteId}">1</td>
+                            <td th:text="${pedido.produtoId}">3</td>
+                            <td th:text="${pedido.quantidade}">5</td>
+                            <td>
+                                <form th:action="@{/layers/pedido/deletar/{id}(id=${pedido.id})}" method="GET" style="display:inline;" onclick="return confirm('Você tem certeza?')">
+                                    <button type="submit" class="btn-acao btn-excluir">Excluir</button>
+                                </form>
+                                <form th:action="@{/layers/cadastrar-pedido/editar/{id}(id=${pedido.id})}" method="GET" style="display:inline;">
+                                    <button type="submit" class="btn-acao btn-editar">Editar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <!-- Mensagem caso a lista esteja vazia -->
+                        <tr th:if="${#lists.isEmpty(pedido)}">
+                            <td colspan="5" class="text-center text-muted py-4">Nenhum pedido registrado.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
